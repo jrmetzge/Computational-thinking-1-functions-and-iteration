@@ -1,0 +1,325 @@
+---
+title: "Activity 7: Computational thinking 1: functions and iteration"
+author: "Jake Metzger and Hannah Hayes"
+format: pdf
+editor: visual
+---
+
+```{r}
+#install libraries
+library(tidyverse)
+library(here)
+```
+
+```{r}
+#fxn structure - the function's code (body) is nestled between curly braces
+my.function  <- function(arg1, arg2, ... ){
+return(object)
+} 
+```
+
+#### Single Value Input
+
+```{r}
+# Create a new function called add_one
+# x will be the only input to the function
+add_one  <- function(x){
+  
+  # Add x and 1 together, store as the object "output"
+  output <- x + 1
+  
+  # Print out whatever is stored in "output"
+  return(output)
+  
+} 
+```
+
+```{r}
+# Supply 10 to our function
+add_one(x = 10)
+```
+
+#### Dual value Input
+
+```{r}
+add_together <-function (x, y) {
+    output <- x + y
+    return(output)
+}
+```
+
+```{r}
+add_together(x=15, y=21)
+```
+
+```{r eval=FALSE}
+add_together(x=15, y=a)
+```
+
+### Q1.2
+Error: object 'a' not found. This means that r cannot find 'a' and include it in the function.
+
+```{r}
+add_together
+```
+
+
+### Q1.3
+```{r}
+math_time <- function (x, y, z){
+output <- ((x-y)^2)/z
+return (output)
+}
+```
+
+```{r}
+math_time(x=5, y=2, z=9)
+```
+
+```{r}
+# Create a function called lbs_to_kg that takes a data object 'weights' as input
+lbs_to_kg  <- function(weights){
+  
+  # Multiply weights by 0.454, store as the object "output"
+  output <- weights*0.454
+  
+  # Print out whatever is stored in "output"
+  return(output)
+  
+} 
+```
+
+```{r}
+bison <- c(1000, 800, 1200, 1400)
+```
+
+```{r}
+lbs_to_kg(weights = bison)
+```
+
+### Q1.4
+```{r}
+deviation <- function(fill){
+  output <- mean(fill)
+  output <- fill-mean(fill)
+  return(output)
+}
+```
+
+```{r}
+deviation(fill=bison)
+```
+
+## 2 Iteration
+
+```{r}
+head(iris)
+```
+
+### Q2.1 = Centimeters!
+
+```{r}
+iris %>% 
+  group_by(Species) %>% 
+  summarize(Sepal.Length = mean(Sepal.Length),
+            Sepal.Width = mean(Sepal.Width),
+            Petal.Length = mean(Petal.Length),
+            Petal.Width = mean(Petal.Width))
+```
+
+```{r}
+iris %>%
+  group_by(Species) %>% 
+  summarize(across(.cols = c(Sepal.Length:Petal.Width), 
+                   .fns = mean))
+```
+
+```{r}
+iris %>%
+  group_by(Species) %>% 
+  summarize(across(.cols = everything(), 
+                   .fns = mean))
+```
+
+### Q2.2 We used fxn median!
+```{r}
+iris %>%
+  group_by(Species) %>% 
+  summarize(across(.cols = everything(), 
+                   .fns = median))
+```
+
+```{r}
+iris %>%
+  group_by(Species) %>% 
+  summarize(across(.cols = where(is.numeric), 
+                   .fns = mean))
+```
+
+### Q2.3
+
+```{r}
+cereal <- read_csv(here('data/cereal.csv'))
+```
+```{r}
+cereal %>%
+  group_by(mfr) %>% 
+  summarize(across(.cols = where(is.numeric), 
+                   .fns = mean))
+```
+
+## For-loops
+
+```{r}
+for (i in 1:5) {
+  # Print out whatever the value of i is
+  print(i*2)
+}
+```
+### Q2.4
+```{r}
+for (i in 1:10) {
+  # Print out whatever the value of i is
+  print(i^2)
+}
+```
+
+```{r}
+N0 = 100  #initial population size
+
+years = 20  #number of years into the future
+
+N = vector(length = years)  # create an empty vector to store pop. sizes
+
+N[1] = N0  #initial population size should be the first N
+
+lambda = 1.2  #growth rate
+```
+
+```{r}
+print(N)
+```
+
+```{r}
+# For every year t in 2 through 20 (remember, "years" also equals 20), apply the following equation
+for (t in 2:20) {
+  N[t] = N[t - 1] * lambda # Apply the equation
+}
+```
+
+```{r}
+# Store the data output as a dataframe for plotting
+popn_data <- tibble(years = 1:years, # Make the years column = 1, 2, 3, ..., 20
+                    popn = N) # Make the population column the corresponding population vector that we calculated
+```
+
+```{r}
+# Now plot the data with years on the x axis and population on the y
+popn_data %>% 
+  ggplot(aes(x = years, y = popn)) +
+  geom_point()+
+  geom_smooth()
+```
+
+### Q2.5a
+
+```{r}
+N0 = 300  #initial population size
+
+years = 50  #number of years into the future
+
+N = vector(length = years)  # create an empty vector to store pop. sizes
+
+N[1] = N0  #initial population size should be the first N
+
+lambda = 0.95  #growth rate
+```
+
+```{r}
+# For every year t in 2 through 20 (remember, "years" also equals 20), apply the following equation
+for (t in 2:50) {
+  N[t] = N[t - 1] * lambda # Apply the equation
+}
+```
+
+```{r}
+# Store the data output as a dataframe for plotting
+popn_off_data <- tibble(years = 1:years, # Make the years column = 1, 2, 3, ..., 20
+                    popn = N) # Make the population column the corresponding population vector that we calculated
+```
+
+###Q2.5b The population is decreasing as lambda is <1.
+```{r}
+# Now plot the data with years on the x axis and population on the y
+popn_off_data %>% 
+  ggplot(aes(x = years, y = popn)) +
+  geom_point()+
+  geom_smooth()
+```
+
+## Looping in dataframes
+
+```{r}
+iris[1,3]
+```
+
+```{r eval=FALSE} 
+for (i in 1:5) {
+  
+  # This prints out a statement saying "Here's column i", 
+  #but the i gets replaced with the number that it's currently at
+  print(paste("Here's column",i))
+  
+  # This prints out column i
+  print(iris[,i])
+}
+```
+
+```{r}
+for (i in 1:4) {
+  
+  # This prints out a statement saying "Here's column i", but the i gets replaced with the number that it's currently at
+  print(paste("Here's the mean of column",i))
+  
+  # This prints out column i
+  print(mean(iris[,i]))
+}
+```
+```{r}
+iris %>% 
+  summarize(across(.cols = 1:4, 
+                   .fns = mean))
+```
+### Q2.6 For our group, summarize across makes more sense. The 'i' is a bit confusing and less intuative for us compared to across().
+
+### Q2.7 Annotating code
+```{r}
+# Store a vector of unique species names from the Species column of Iris
+spp_names <- unique(iris$Species)
+
+# this specifying that i should be = 1 to the unique number of iris species names
+for (i in 1:length(spp_names)) {
+  
+  filt_data <- iris %>% 
+    # this is crating an object filt_data and filtering the data into three tibbles, one for each species
+    filter(Species == spp_names[i])
+  
+  # this is creating an object plot from the filt_data object
+  plot <- filt_data %>% 
+    # this is plotting the plot data and setting the x and y variables
+    ggplot(aes(x = Petal.Length,
+               y = Petal.Width)) +
+    # adds point layer
+    geom_point() +
+    # adds smooth line layer as linear regression
+    geom_smooth(method = "lm") +
+    # sets axes limits
+    lims(x = c(0,8),
+         y = c(0,3)) +
+    # sets title = speceis name
+    ggtitle(paste("Species:", spp_names[i]))
+  
+  # prints the plot
+  print(plot)
+}
+```
